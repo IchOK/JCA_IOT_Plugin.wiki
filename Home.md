@@ -31,6 +31,35 @@ Jedes Element setzt sich aus drei Teilen zusammen:
 * Input-Vector
 * Data-Vector
 * Update
+#### Konfig
+```json
+{
+  "name":Name,
+  "type":Type,
+  "input":[],
+  "data":[]
+}
+```
+#### Code
+```cpp
+namespace JCA{ namespace IOT{ namespace ELEMENT{
+class cRoot{
+  public:
+    std::vector<cInput*> *input;
+    std::vector<cData*> *data;
+    char Name[30];
+    unsigned char Type;
+    
+    cRoot(JsonObject& jsonObj);
+    virtual void update(uint32_t diffMillis) { ; }
+};
+class cDI : public cRoot{
+  public:
+    cDI(JsonObject& jsonObj);
+    virtual void update(uint32_t diffMillis) { ; }
+};
+}}}
+```
 ### Input-Vector
 Der Eingangsvektor stellt die Schnittstelle zu anderen Elementen dar, es wird immer aktiv aus dem Datenvektor eines anderen Elements gelesen.
 #### Konfig
