@@ -45,28 +45,66 @@ Der Eingangsvektor stellt die Schnittstelle zu anderen Elementen dar, es wird im
 namespace JCA{ namespace IOT{ namespace ELEMENT{
 class cInput{
   public:
-    cInput(const unsigned char element, const unsigned char tag);
     unsigned char elementIndex;
     unsigned char tagIndex;
+    unsigned char Type;
     unsigned char QC;
+    
+    cInput(const unsigned char element, const unsigned char tag);
+    bool isGood() { return (QC && 0b11000000) != 0b00000000; }
+};
+class cInputBool : public cInput{
+  public:
+    //Directaccess for internal use in Element
+    bool value;
+    
+    cInputBool(const unsigned char element, const unsigned char tag);
+};
+}}}
+```
+### Data-Vector
+Der Datenvektor stellt den Datenspeicher eines Elementen dar, er wird von anderen Elementen gelesen und kann von anderen Nodes gelesen und geschrieben werden.
+#### Konfig
+```json
+{
+  "name":Name,
+  "value":0
+}
+```
+#### Code
+```cpp
+namespace JCA{ namespace IOT{ namespace ELEMENT{
+class cData{
+  public:
+    cData(const char* strName);
+    char Name[30];
+    //Default Type for Mesh-Request:
+    // 1=Bool, 2=Int, 3=Float
+    unsigned char Type;
+    unsigned char QC;
+    
     bool isGood() { return (QC && 0b11000000) != 0b00000000; }
     virtual float getFloat() { return 0.0; }
     virtual int32_t getInt() { return 0; }
     virtual bool getBool() { return false; }
+    virtual void setFloat(float inValue) { ; }
+    virtual void setInt(int32_t inValue) { ; }
+    virtual void setBool(bool inValue) { ; }
 };
-class cInputBool : public cInput{
+class cDataBool : public cData{
   public:
-    cInputBool(const unsigned char element, const unsigned char tag);
+    cDataBool(const char* strName, const bool initalValue);
     virtual float getFloat() { return (float)value; }
     virtual int32_t getInt() { return (int32_t)value; }
     virtual bool getBool() { return value; }
+    virtual void setFloat(float inValue) { value = (bool)inValue; }
+    virtual void setInt(int32_t inValue) { value = (bool)inValue; }
+    virtual void setBool(bool inValue) { value = inValue; }
   private:
     bool value;
 };
 }}}
 ```
-### Data-Vector
-D
 # Protokollerweiterung
 Die Telegramtypen sind in vier grundlegende Bereiche aufgeteilt:
 * Leitsystem: Die Antworten auf Leitsystem-Anfragen werden vom Node-Handler nicht bearbeitet.
