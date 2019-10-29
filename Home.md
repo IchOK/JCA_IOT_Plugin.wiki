@@ -56,7 +56,7 @@ class cRoot{
 class cDI : public cRoot{
   public:
     cDI(JsonObject& jsonObj);
-    virtual void update(uint32_t diffMillis) { ; }
+    virtual void update(uint32_t diffMillis);
 };
 }}}
 ```
