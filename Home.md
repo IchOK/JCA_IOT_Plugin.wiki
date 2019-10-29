@@ -1,8 +1,78 @@
+# Grundaufbau der IOTs
+Die Funktion des IOT wird über eine JSON-Konfigdatei definiert. Diese enthält eine Auflistung von Elementen zu denen es in der "Firmware" je eine Child-Class der Class-Element gibt. Diese erstrecken sich von simplen digitalen Ein-/Ausgängen über Bus-Sensoren bis hin zu komplexen Funktionen wie Schaltuhren oder PID-Reglern.
+## Konfigfile
+Das Konfigurationsfile enthält neben der Auflistung aller Elemente auch allgemeine Parameter.
+```json
+{
+  "name":Name,
+  "konfig":{
+    "i2c":True/False,
+    "i2c_konfig":{"sda":0, "scl":1},
+    "spi":True/False,
+    "onewire":True/False,
+    "onewire_konfig":{"pin":2},
+    ...
+  },
+  "elements":[
+    {
+    "name":Name,
+    "type":Type,
+    ...Element spezifisch
+    },{
+    "name":Name,
+    "type":Type,
+    ...Element spezifisch
+    }
+  ]
+}
+```
+## Elemente
+Jedes Element setzt sich aus drei Teilen zusammen:
+* Input-Vector
+* Data-Vector
+* Update
+### Input-Vector
+Der Eingangsvektor stellt die Schnittstelle zu anderen Elementen dar, es wird immer aktiv aus dem Datenvektor eines anderen Elements gelesen.
+#### Konfig
+```json
+{
+  "element":1,
+  "tag":5
+}
+```
+#### Code
+```cpp
+namespace JCA{ namespace IOT{ namespace ELEMENT{
+class cInput{
+  public:
+    cInput(const unsigned char element, const unsigned char tag);
+    unsigned char elementIndex;
+    unsigned char tagIndex;
+    unsigned char QC;
+    bool isGood() { return (QC && 0b11000000) != 0b00000000; }
+    virtual float getFloat() { return 0.0; }
+    virtual int32_t getInt() { return 0; }
+    virtual bool getBool() { return false; }
+};
+class cInputBool : public cInput{
+  public:
+    cInputBool(const unsigned char element, const unsigned char tag);
+    virtual float getFloat() { return (float)value; }
+    virtual int32_t getInt() { return (int32_t)value; }
+    virtual bool getBool() { return value; }
+  private:
+    bool value;
+};
+}}}
+```
+### Data-Vector
+D
 # Protokollerweiterung
-Die Telegramtypen sind in drei grundlegende Bereiche aufgeteilt
+Die Telegramtypen sind in vier grundlegende Bereiche aufgeteilt:
 * Leitsystem: Die Antworten auf Leitsystem-Anfragen werden vom Node-Handler nicht bearbeitet.
 * Intern: Datenaustausch zwischen den Nodes
 * Konfiguration: Senden und Abfragen von Konfigurationsdaten
+* Broadcasts: unspezifisch gesendete Daten, z.B.: Trending oder Steuerbefehle an das Netzwerk
 ## Wertabfrage vom Leitsystem
 * Request: JCA_IOT_GetValue [Type:101, Singlecast]
 * Response: JCA_IOT_Value [Type:201, Singlecast]
@@ -45,8 +115,7 @@ Fordert ein komplettes Element mit aktuellen werten bei einem Node an.
 [
   {
     "element":Name,
-    "konfig":
-    {
+    "konfig":{
       "type":Type,
       ...
     }
@@ -54,3 +123,58 @@ Fordert ein komplettes Element mit aktuellen werten bei einem Node an.
   ...
 ]
 ```
+## Wert schreiben vom Leitsystem oder Node
+* Request: JCA_IOT_SetValue [Type:111, Singlecast]
+* Response: JCA_IOT_AckValue [Type:211, Singlecast]
+### JCA_IOT_SetValue
+```json
+[
+  {
+    "element":Name,
+    "tag":Name,
+    "value":0
+  },
+  ...
+]
+```
+### JCA_IOT_AckValue
+```json
+[
+  {
+    "element":Name,
+    "tag":Name,
+    "value":0
+  },
+  ...
+]
+```
+## Wertabfrage von Nodes
+Die Abfrage enthält auch das abfragende Element um die Antwort einfacher zuordnen zu können.
+* Request: JCA_IOT_ReqValue [Type:121, Singlecast]
+* Response: JCA_IOT_ResValue [Type:221, Singlecast]
+### JCA_IOT_ReqValue
+```json
+[
+  {
+    "reqelement":Name,
+    "reqtag":Name,
+    "callelement":Name,
+    "calltag":Name
+  },
+  ...
+]
+```
+### JCA_IOT_ResValue
+```json
+[
+  {
+    "reqelement":Name,
+    "reqtag":Name,
+    "callelement":Name,
+    "calltag":Name,
+    "value":0
+  },
+  ...
+]
+```
+## Konfiguration schreiben
