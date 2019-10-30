@@ -45,18 +45,18 @@ Jedes Element setzt sich aus drei Teilen zusammen:
 namespace JCA{ namespace IOT{ namespace ELEMENT{
 class cRoot{
   public:
-    std::vector<cInput*> *input;
-    std::vector<cData*> *data;
+    std::vector<cInput*> *Input;
+    std::vector<cData*> *Data;
     char Name[30];
     unsigned char Type;
     
     cRoot(JsonObject& jsonObj);
-    virtual void update(uint32_t diffMillis) { ; }
+    virtual void update(uint32_t DiffMillis) { ; }
 };
 class cDI : public cRoot{
   public:
-    cDI(JsonObject& jsonObj);
-    virtual void update(uint32_t diffMillis);
+    cDI(JsonObject& JsonObj);
+    virtual void update(uint32_t DiffMillis);
 };
 }}}
 ```
@@ -65,6 +65,7 @@ Der Eingangsvektor stellt die Schnittstelle zu anderen Elementen dar, es wird im
 #### Konfig
 ```json
 {
+  "name":Name,
   "element":1,
   "tag":5
 }
@@ -74,20 +75,23 @@ Der Eingangsvektor stellt die Schnittstelle zu anderen Elementen dar, es wird im
 namespace JCA{ namespace IOT{ namespace ELEMENT{
 class cInput{
   public:
-    unsigned char elementIndex;
-    unsigned char tagIndex;
+    char Name[30];
+    unsigned char ElementIndex;
+    unsigned char TagIndex;
     unsigned char Type;
     unsigned char QC;
     
-    cInput(const unsigned char element, const unsigned char tag);
+    cInput(const char* InName, const unsigned char InType);
+
+    void init(const unsigned char Element, const unsigned char Tag);
     bool isGood() { return (QC && 0b11000000) != 0b00000000; }
 };
 class cInputBool : public cInput{
   public:
     //Directaccess for internal use in Element
-    bool value;
+    bool Value;
     
-    cInputBool(const unsigned char element, const unsigned char tag);
+    cInputBool(const char* InName);
 };
 }}}
 ```
@@ -105,32 +109,34 @@ Der Datenvektor stellt den Datenspeicher eines Elementen dar, er wird von andere
 namespace JCA{ namespace IOT{ namespace ELEMENT{
 class cData{
   public:
-    cData(const char* strName);
     char Name[30];
     //Default Type for Mesh-Request:
     // 1=Bool, 2=Int, 3=Float
     unsigned char Type;
     unsigned char QC;
     
-    bool isGood() { return (QC && 0b11000000) != 0b00000000; }
+    cData(const char* InName, const unsigned char InType);
+    
+    bool IsGood() { return (QC && 0b11000000) != 0b00000000; }
     virtual float getFloat() { return 0.0; }
     virtual int32_t getInt() { return 0; }
     virtual bool getBool() { return false; }
-    virtual void setFloat(float inValue) { ; }
-    virtual void setInt(int32_t inValue) { ; }
-    virtual void setBool(bool inValue) { ; }
+    virtual void setFloat(float InValue) { ; }
+    virtual void setInt(int32_t InValue) { ; }
+    virtual void setBool(bool InValue) { ; }
 };
 class cDataBool : public cData{
   public:
-    cDataBool(const char* strName, const bool initalValue);
-    virtual float getFloat() { return (float)value; }
-    virtual int32_t getInt() { return (int32_t)value; }
-    virtual bool getBool() { return value; }
-    virtual void setFloat(float inValue) { value = (bool)inValue; }
-    virtual void setInt(int32_t inValue) { value = (bool)inValue; }
-    virtual void setBool(bool inValue) { value = inValue; }
+    cDataBool(const char* InName, const bool initalValue);
+
+    virtual float getFloat() { return (float)Value; }
+    virtual int32_t getInt() { return (int32_t)Value; }
+    virtual bool getBool() { return Value; }
+    virtual void setFloat(float InValue) { value = (bool)InValue; }
+    virtual void setInt(int32_t InValue) { value = (bool)InValue; }
+    virtual void setBool(bool InValue) { value = InValue; }
   private:
-    bool value;
+    bool Value;
 };
 }}}
 ```
