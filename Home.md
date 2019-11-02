@@ -45,17 +45,21 @@ Jedes Element setzt sich aus drei Teilen zusammen:
 namespace JCA{ namespace IOT{ namespace ELEMENT{
 class cRoot{
   public:
-    std::vector<cInput*> *Input;
-    std::vector<cData*> *Data;
-    char Name[30];
+    std::vector<cInput*> Input;
+    std::vector<cData*> Data;
+    char Name[JCA_IOT_ELEMENT_NAME_LEN];
+    char ErrorElement[JCA_IOT_ELEMENT_NAME_LEN];
     unsigned char Type;
+    unsigned char QC;
     
-    cRoot(JsonObject& jsonObj);
-    virtual void update(uint32_t DiffMillis) { ; }
+    cRoot(const char* InName, const unsigned char InType);
+    virtual void update(uint32_t DiffMillis);
+    config(JsonObject& JsonObj);
+    get/set
 };
 class cDI : public cRoot{
   public:
-    cDI(JsonObject& JsonObj);
+    cDI(...);
     virtual void update(uint32_t DiffMillis);
 };
 }}}
@@ -67,7 +71,7 @@ Der Eingangsvektor stellt die Schnittstelle zu anderen Elementen dar, es wird im
 {
   "name":Name,
   "element":1,
-  "tag":5
+  "data":5
 }
 ```
 #### Code
@@ -77,7 +81,7 @@ class cInput{
   public:
     char Name[30];
     unsigned char ElementIndex;
-    unsigned char TagIndex;
+    unsigned char DataIndex;
     unsigned char Type;
     unsigned char QC;
     
@@ -154,7 +158,7 @@ Die Telegramtypen sind in vier grundlegende Bereiche aufgeteilt:
 [
   {
     "element":Name,
-    "tag":Name
+    "data":Name
   },
   ...
 ]
@@ -164,7 +168,7 @@ Die Telegramtypen sind in vier grundlegende Bereiche aufgeteilt:
 [
   {
     "element":Name,
-    "tag":Name,
+    "data":Name,
     "value":0
   },
   ...
@@ -204,7 +208,7 @@ Fordert ein komplettes Element mit aktuellen werten bei einem Node an.
 [
   {
     "element":Name,
-    "tag":Name,
+    "data":Name,
     "value":0
   },
   ...
@@ -215,7 +219,7 @@ Fordert ein komplettes Element mit aktuellen werten bei einem Node an.
 [
   {
     "element":Name,
-    "tag":Name,
+    "data":Name,
     "value":0
   },
   ...
@@ -230,9 +234,9 @@ Die Abfrage enthält auch das abfragende Element um die Antwort einfacher zuordn
 [
   {
     "reqelement":Name,
-    "reqtag":Name,
+    "reqdata":Name,
     "callelement":Name,
-    "calltag":Name
+    "calldata":Name
   },
   ...
 ]
@@ -242,9 +246,9 @@ Die Abfrage enthält auch das abfragende Element um die Antwort einfacher zuordn
 [
   {
     "reqelement":Name,
-    "reqtag":Name,
+    "reqdata":Name,
     "callelement":Name,
-    "calltag":Name,
+    "calldata":Name,
     "value":0
   },
   ...
